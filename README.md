@@ -6,7 +6,7 @@ Built for **Script Wars 2026 — Mission 1: CADENCE_LOCK.JS** using pure HTML, C
 
 ## Live Demo
 
-**Live Website:** (https://cadencelock-seven.vercel.app/)
+**Live Website:** https://cadencelock-seven.vercel.app/
 
 **GitHub Repository:** https://github.com/Janarthanan-Js/CadenceLock
 
