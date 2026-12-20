@@ -8,23 +8,21 @@ Built for **Script Wars 2026 — Mission 1: CADENCE_LOCK.JS** using pure HTML, C
 
 **Live Website:** [Add your deployed URL here]
 
-**GitHub Repository:** [Add your public GitHub repository URL here]
+**GitHub Repository:** https://github.com/Janarthanan-Js/CadenceLock
 
 ## Screenshots
-
-Add your screenshots to the `docs/` folder in this repository.
-
-### Enrollment
-![Enrollment](docs/enrollment.png)
-
-### Successful Authentication
-![Unlocked](docs/unlocked.png)
 
 ### Failed Authentication
 ![Denied](docs/denied.png)
 
+### Enrollment
+![Enrollment](docs/enrollment.png)
+
 ### Responsive Mobile View
 ![Mobile View](docs/mobile.png)
+
+### Successful Authentication
+![Unlocked](docs/unlocked.png)
 
 ## Features
 
@@ -158,10 +156,10 @@ CadenceLock/
 ├── script.js
 ├── README.md
 └── docs/
-    ├── enrollment.png
-    ├── unlocked.png
     ├── denied.png
-    └── mobile.png
+    ├── enrollment.png
+    ├── mobile.png
+    └── unlocked.png
 ```
 
 ## Running Locally
@@ -169,7 +167,7 @@ CadenceLock/
 1. Clone the repository:
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/Janarthanan-Js/CadenceLock
 ```
 
 2. Open the project folder.
