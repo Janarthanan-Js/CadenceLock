@@ -318,7 +318,6 @@ function scoreAttempt(expected, actual, tolerance, normalized) {
 
   let comparedActual = actual.slice();
 
-  // Only normalize when both profiles have the same number of gaps.
   if (
     normalized &&
     expected.length === actual.length &&
@@ -422,8 +421,11 @@ function handleBackspace() {
 function handleKeyDown(event) {
   const now = performance.now();
 
-  if (event.isComposing || event.key === "Dead" ||
-      event.key === "Unidentified") {
+  if (
+    event.isComposing ||
+    event.key === "Dead" ||
+    event.key === "Unidentified"
+  ) {
     event.preventDefault();
     return;
   }
@@ -474,15 +476,17 @@ function handleKeyDown(event) {
     return;
   }
 
-  // Block Delete and unsupported editing shortcuts.
   if (event.key === "Delete") {
     event.preventDefault();
     state.corrected = true;
-    showResult("Delete is disabled. Clear and restart your attempt.", "error");
+
+    showResult(
+      "Delete is disabled. Clear and restart your attempt.",
+      "error"
+    );
     return;
   }
 
-  // Allow navigation and selection shortcuts.
   if (event.ctrlKey || event.metaKey || event.altKey) {
     if (
       ["a", "A", "c", "C", "v", "V", "x", "X"].includes(event.key)
@@ -497,7 +501,6 @@ function handleKeyDown(event) {
     return;
   }
 
-  // Only printable characters are recorded.
   if (event.key.length === 1) {
     event.preventDefault();
     addCharacter(event.key, now);
@@ -544,10 +547,6 @@ function createGapElement(gap, index, expectedMaximum) {
 
   const flag = document.createElement("span");
   flag.className = "gap-flag";
-
-  const relativeError =
-    Math.abs(gap.compared - gap.expected) /
-    Math.max(gap.expected, CONFIG.minReferenceGap);
 
   let status = "miss";
   let statusText = "OFF";
@@ -629,6 +628,7 @@ function renderCadence(result, expected) {
   }
 
   elements.cadenceEmpty.hidden = true;
+
   elements.cadence.setAttribute(
     "aria-label",
     `Overall similarity ${result.score.toFixed(1)} percent. ${result.missing} missing gaps and ${result.extra} extra gaps.`
@@ -757,6 +757,7 @@ function updateProgress() {
     const done = index < completed;
 
     dot.classList.toggle("done", done);
+
     dot.setAttribute(
       "aria-label",
       `Sample ${index + 1} ${done ? "completed" : "pending"}`
@@ -788,7 +789,11 @@ function recordAttempt(ok, score) {
 
 function submitUnlock() {
   if (!state.profile) {
-    showResult("No enrolled profile found. Please enroll first.", "error");
+    showResult(
+      "No enrolled profile found. Please enroll first.",
+      "error"
+    );
+
     switchMode("enroll");
     return;
   }
@@ -803,10 +808,12 @@ function submitUnlock() {
 
   if (state.text !== state.profile.passphrase) {
     recordAttempt(false, 0);
+
     showResult(
       "Access denied. The passphrase does not match.",
       "denied"
     );
+
     resetInput();
     return;
   }
@@ -879,6 +886,7 @@ function switchMode(mode) {
   if (mode === "enroll") {
     elements.modeLabel.textContent = "CREATE YOUR PROFILE";
     elements.title.textContent = "Train your typing rhythm";
+
     elements.help.textContent =
       "Type the same passphrase three times. We will learn the timing between your keystrokes.";
 
@@ -897,6 +905,7 @@ function switchMode(mode) {
   } else {
     elements.modeLabel.textContent = "VERIFY YOUR IDENTITY";
     elements.title.textContent = "Unlock with your rhythm";
+
     elements.help.textContent =
       "Enter your enrolled passphrase using your usual typing rhythm.";
 
@@ -909,9 +918,15 @@ function switchMode(mode) {
       : "No profile";
 
     if (!enrolled) {
-      showResult("Enroll first to create a rhythm profile.", "error");
+      showResult(
+        "Enroll first to create a rhythm profile.",
+        "error"
+      );
     } else {
-      showResult("Your profile is ready. Type to verify your identity.", "info");
+      showResult(
+        "Your profile is ready. Type to verify your identity.",
+        "info"
+      );
     }
   }
 
@@ -963,28 +978,64 @@ function saveSettings() {
    EVENT LISTENERS
 ========================================= */
 
+// Existing desktop keyboard support.
 elements.input.addEventListener("keydown", handleKeyDown);
 
 // Block paste, copy, cut, and drag/drop.
 ["paste", "copy", "cut", "drop"].forEach((eventName) => {
   elements.input.addEventListener(eventName, (event) => {
     event.preventDefault();
-    showResult("Clipboard and drag/drop actions are disabled.", "error");
+
+    showResult(
+      "Clipboard and drag/drop actions are disabled.",
+      "error"
+    );
   });
 });
 
-// Prevent browser-native text edits from desynchronizing timestamps.
+/*
+  MOBILE KEYBOARD SUPPORT
+
+  Mobile virtual keyboards may use beforeinput
+  instead of normal keydown events.
+
+  Accept one printable character and record its
+  timestamp using performance.now().
+*/
+
 elements.input.addEventListener("beforeinput", (event) => {
-  if (event.inputType === "insertText" ||
-      event.inputType === "deleteContentBackward") {
+
+  // Accept normal mobile keyboard character input.
+  if (event.inputType === "insertText") {
     event.preventDefault();
+
+    if (
+      event.isComposing ||
+      typeof event.data !== "string" ||
+      event.data.length !== 1
+    ) {
+      return;
+    }
+
+    addCharacter(event.data, performance.now());
     return;
   }
 
-  if (event.inputType === "insertFromPaste" ||
-      event.inputType === "insertFromDrop" ||
-      event.inputType === "deleteByCut" ||
-      event.inputType === "deleteContentForward") {
+  // Handle mobile keyboard Backspace.
+  if (event.inputType === "deleteContentBackward") {
+    event.preventDefault();
+    handleBackspace();
+    return;
+  }
+
+  // Continue blocking unwanted modifications.
+  if (
+    event.inputType === "insertFromPaste" ||
+    event.inputType === "insertFromDrop" ||
+    event.inputType === "deleteByCut" ||
+    event.inputType === "deleteContentForward" ||
+    event.inputType === "insertReplacementText"
+  ) {
     event.preventDefault();
   }
 });
@@ -993,7 +1044,9 @@ elements.input.addEventListener("beforeinput", (event) => {
 elements.input.addEventListener("input", () => {
   if (elements.input.value !== state.text) {
     state.corrected = true;
+
     syncInput();
+
     showResult(
       "Unsupported input modification detected. Clear and start again.",
       "error"
@@ -1013,7 +1066,11 @@ elements.form.addEventListener("submit", (event) => {
 
 elements.clear.addEventListener("click", () => {
   resetInput();
-  showResult("Input cleared. You can start a fresh attempt.", "info");
+
+  showResult(
+    "Input cleared. You can start a fresh attempt.",
+    "info"
+  );
 });
 
 elements.enrollTab.addEventListener("click", () => {
@@ -1071,6 +1128,7 @@ function initialize() {
     `${state.settings.tolerance}%`;
 
   renderHistory();
+
   switchMode(state.profile ? "unlock" : "enroll");
 
   if (state.profile) {
