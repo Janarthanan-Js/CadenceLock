@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1117">
+  <meta name="description" content="CadenceLock - A keystroke rhythm authentication demo.">
+  <title>CadenceLock | Keystroke Authentication</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="index.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">SCRIPT WARS 2026 · MISSION 01</p>
+        <h1>CadenceLock <span class="lite">LITE</span></h1>
+        <p class="tagline">Your password has a rhythm. Can you prove it's yours?</p>
+      </div>
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        LOCAL AUTHENTICATION
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Authentication mode">
+      <button class="tab" id="tab-enroll" type="button"
+        aria-pressed="true">01 · Enroll</button>
+      <button class="tab" id="tab-unlock" type="button"
+        aria-pressed="false">02 · Unlock</button>
+    </nav>
+
+    <section class="panel auth-panel" aria-labelledby="panel-title">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow" id="mode-label">CREATE YOUR PROFILE</p>
+          <h2 id="panel-title">Train your typing rhythm</h2>
+        </div>
+        <span class="step-label" id="step-label">Sample 1 of 3</span>
+      </div>
+
+      <p class="help" id="panel-help">
+        Type the same passphrase three times. We'll learn the timing
+        between your keystrokes.
+      </p>
+
+      <div class="progress-row">
+        <span class="muted">Enrollment progress</span>
+        <ol class="dots" id="step-dots" aria-label="Enrollment progress">
+          <li aria-label="Sample 1 pending"></li>
+          <li aria-label="Sample 2 pending"></li>
+          <li aria-label="Sample 3 pending"></li>
+        </ol>
+      </div>
+
+      <form id="auth-form" novalidate>
+        <label class="field-label" for="passphrase">Passphrase</label>
+        <input
+          id="passphrase"
+          name="passphrase"
+          type="text"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          maxlength="64"
+          placeholder="Type your passphrase..."
+          aria-describedby="input-hint"
+        >
+        <p class="hint" id="input-hint">
+          Minimum 6 characters. Copy and paste are disabled.
+        </p>
+
+        <div class="actions">
+          <button class="btn primary" id="submit-btn" type="submit">
+            Save sample 1
+          </button>
+          <button class="btn" id="clear-btn" type="button">Clear</button>
+          <button class="btn danger" id="reset-profile-btn" type="button">
+            Delete profile
+          </button>
+        </div>
+      </form>
+
+      <div id="result" class="result" data-state="info"
+        role="status" aria-live="polite">
+        Start typing to begin.
+      </div>
+    </section>
+
+    <section class="panel controls-panel" aria-labelledby="settings-title">
+      <p class="eyebrow">AUTHENTICATION SETTINGS</p>
+      <h2 id="settings-title">Tune your security</h2>
+
+      <div class="controls">
+        <div class="control">
+          <div class="range-heading">
+            <label for="tolerance">Rhythm tolerance</label>
+            <output id="tolerance-value" for="tolerance">60%</output>
+          </div>
+          <input id="tolerance" type="range"
+            min="20" max="150" step="5" value="60">
+          <div class="range-labels">
+            <span>Strict</span><span>Flexible</span>
+          </div>
+          <p class="hint">Lower tolerance means stricter timing comparison.</p>
+        </div>
+
+        <label class="toggle" for="normalized">
+          <input id="normalized" type="checkbox">
+          <span>
+            <strong>Normalized rhythm mode</strong>
+            <small>Compare relative rhythm while allowing overall speed differences.</small>
+          </span>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel cadence-panel" aria-labelledby="cadence-title">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">LIVE ANALYSIS</p>
+          <h2 id="cadence-title">Cadence comparison</h2>
+        </div>
+        <span class="muted">Milliseconds</span>
+      </div>
+
+      <div class="legend">
+        <span><i class="swatch expected"></i> Expected</span>
+        <span><i class="swatch actual"></i> Actual</span>
+      </div>
+
+      <div id="cadence" class="cadence" aria-label="Keystroke timing comparison"></div>
+      <p id="cadence-empty" class="empty-state">
+        Your timing comparison will appear here while typing.
+      </p>
+    </section>
+
+    <section class="panel history-panel" aria-labelledby="history-title">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">RECENT ACTIVITY</p>
+          <h2 id="history-title">Attempt history</h2>
+        </div>
+        <span class="muted">Last 5 attempts</span>
+      </div>
+      <ul id="history" class="history"></ul>
+      <p id="history-empty" class="empty-state">No unlock attempts yet.</p>
+    </section>
+
+    <footer class="app-footer">
+      <p>CadenceLock Lite · Built with Vanilla JavaScript</p>
+      <p>Demo authentication only — not suitable for real security.</p>
+    </footer>
+  </main>
+</body>
+</html>
