@@ -1042,16 +1042,42 @@ elements.input.addEventListener("beforeinput", (event) => {
 
 // Restore the controlled input if an unexpected edit occurs.
 elements.input.addEventListener("input", () => {
-  if (elements.input.value !== state.text) {
-    state.corrected = true;
+  const currentValue = elements.input.value;
 
-    syncInput();
-
-    showResult(
-      "Unsupported input modification detected. Clear and start again.",
-      "error"
-    );
+  // No unexpected modification.
+  // This also prevents duplicate character recording.
+  if (currentValue === state.text) {
+    return;
   }
+
+  // Mobile keyboard inserted exactly one character.
+  if (
+    currentValue.length === state.text.length + 1 &&
+    currentValue.startsWith(state.text)
+  ) {
+    const character = currentValue.slice(-1);
+
+    addCharacter(character, performance.now());
+    return;
+  }
+
+  // Mobile keyboard Backspace.
+  if (
+    currentValue.length === state.text.length - 1 &&
+    state.text.startsWith(currentValue)
+  ) {
+    handleBackspace();
+    return;
+  }
+
+  // Reject paste, replacement, selection editing, etc.
+  state.corrected = true;
+  syncInput();
+
+  showResult(
+    "Unsupported input modification detected. Clear and start again.",
+    "error"
+  );
 });
 
 elements.form.addEventListener("submit", (event) => {
